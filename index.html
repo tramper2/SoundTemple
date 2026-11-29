@@ -1,0 +1,296 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>소리사원 · 함께 머무는 3D 산사</title>
+    <meta
+      name="description"
+      content="낮에는 함께 몰입하고, 밤에는 마음을 비우는 웹 3D 산사. 실시간 도반과 함께 걷고, 절하고, 소리를 듣는 디지털 안식처."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div id="app">
+      <!-- 3D WebGL Canvas Container -->
+      <div id="canvas-root"></div>
+
+      <!-- Intro Gate Overlay -->
+      <section id="intro-screen" class="intro-screen">
+        <div class="intro-backdrop">
+          <div class="gate-frame">
+            <div class="gate-roof"></div>
+            <div class="gate-beam"></div>
+            <div class="gate-pillars">
+              <div class="gate-pillar left"></div>
+              <div class="gate-door left">
+                <span class="door-ring"></span>
+              </div>
+              <div class="gate-seam-glow"></div>
+              <div class="gate-door right">
+                <span class="door-ring"></span>
+              </div>
+              <div class="gate-pillar right"></div>
+            </div>
+            <div class="gate-lantern left"></div>
+            <div class="gate-lantern right"></div>
+          </div>
+          <div class="intro-stars"></div>
+        </div>
+
+        <div class="intro-top-bar">
+          <span class="pill-badge" id="intro-online-badge">● 산사 연결 준비 중</span>
+          <button id="intro-sound-btn" class="icon-pill" aria-label="대문 배경 소리 켜기" title="대문 배경 소리">
+            🔇
+          </button>
+        </div>
+
+        <div class="intro-content">
+          <div class="brand-emblem">
+            <svg viewBox="0 0 80 64" width="68" height="54" fill="none" aria-hidden="true">
+              <path d="M8 22 Q40 8 72 18" stroke="#f0d28c" stroke-width="2.5" stroke-linecap="round" />
+              <path d="M18 22 V52" stroke="#f0d28c" stroke-width="2.2" stroke-linecap="round" />
+              <path d="M48 16 V25" stroke="#f0d28c" stroke-width="2" />
+              <path d="M40 36 C40 28 56 28 56 36 L58 43 H38 Z" fill="#f0d28c" opacity="0.92" />
+              <ellipse cx="48" cy="50" rx="6" ry="3.2" fill="#f0d28c" opacity="0.85" />
+              <path d="M62 32 Q67 37 62 42" stroke="#f0d28c" stroke-width="1.8" stroke-linecap="round" />
+              <path d="M66 28 Q73 37 66 46" stroke="#f0d28c" stroke-width="1.4" stroke-linecap="round" opacity="0.7" />
+            </svg>
+            <h1 class="brand-title">소리<br />사원</h1>
+            <p class="brand-sub">ASMR TEMPLE</p>
+          </div>
+
+          <p class="intro-tagline">
+            낮에는 함께 몰입하고,<br />
+            밤에는 마음을 비우는 3D 산사
+          </p>
+
+          <div class="intro-controls">
+            <button id="intro-profile-btn" class="profile-pill" aria-label="법명과 모습 바꾸기">
+              <span class="avatar-dot" id="intro-avatar-preview">🧘</span>
+              <span id="intro-dharma-name">물소리 듣는 석탑</span>
+              <span class="profile-pill-sub">모습 바꾸기 ▾</span>
+            </button>
+
+            <div id="intro-profile-panel" class="profile-popover hidden">
+              <div class="popover-row">
+                <span class="popover-label">오늘의 법명</span>
+                <div class="name-actions">
+                  <button id="btn-random-name" class="mini-btn" type="button">다시 받기</button>
+                  <button id="btn-edit-name" class="mini-btn" type="button">직접 짓기</button>
+                </div>
+              </div>
+              <div id="name-input-row" class="name-input-row hidden">
+                <input id="custom-name-input" type="text" maxlength="16" placeholder="법명을 입력하세요" />
+                <button id="btn-save-name" class="mini-btn gold" type="button">정하기</button>
+              </div>
+              <div class="popover-label" style="margin-top: 10px">동자승 · 행자 모습</div>
+              <div id="avatar-grid" class="avatar-grid"></div>
+            </div>
+
+            <div class="intro-cta-row">
+              <button id="btn-enter-temple" class="btn-enter" type="button">문 열고 들어가기</button>
+              <button id="btn-listen-only" class="btn-listen" type="button">🎧 소리만 듣기</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Listen-Only Overlay -->
+      <section id="listen-only-screen" class="listen-screen hidden">
+        <div class="listen-card">
+          <p class="listen-eyebrow">ASMR TEMPLE · SOUND ONLY</p>
+          <h2>산사 소리 듣기</h2>
+          <p class="listen-desc">3D 렌더링 없이 Web Audio로 생성한 산사 자연음과 풍경 소리를 감상합니다.</p>
+          <div id="listen-mixer-mount" class="mixer-list"></div>
+          <div class="listen-actions">
+            <button id="btn-listen-bell" class="mini-btn gold" type="button">🔔 범종 울리기</button>
+            <button id="btn-listen-moktak" class="mini-btn" type="button">🪵 목탁</button>
+            <button id="btn-enter-from-listen" class="mini-btn" type="button">3D 산사로 들어가기</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- In-World HUD -->
+      <div id="hud" class="hud hidden">
+        <!-- Top Left: Player Plaque -->
+        <button id="hud-plaque" class="hud-pill plaque-btn" aria-label="내 법명과 수행, 함께 있는 도반">
+          <span class="green-dot"></span>
+          <span id="hud-player-name">물소리 듣는 석탑</span>
+          <span class="plaque-divider">·</span>
+          <span id="hud-online-count">도반 1명</span>
+        </button>
+
+        <!-- Top Center: Merit Toast -->
+        <div id="merit-toast" class="merit-toast hidden">공덕 +2</div>
+
+        <!-- Top Right: Place & Menu -->
+        <div class="hud-top-right">
+          <button id="hud-place-btn" class="hud-pill" title="장소 옮기기">
+            <span>⛩</span>
+            <span id="hud-place-name">일주문 숲길</span>
+          </button>
+          <button id="hud-menu-btn" class="hud-circle" aria-label="메뉴" title="하늘 · 날씨 · 소리 설정">
+            ☰
+          </button>
+        </div>
+
+        <!-- Right Quick Tools -->
+        <aside id="quick-tools" class="quick-tools" aria-label="빠른 도구">
+          <button id="qt-merit" class="hud-circle" title="오늘의 공덕">🪷</button>
+          <button id="qt-focus" class="hud-circle" title="집중 정진 타이머">⏱</button>
+          <button id="qt-fullscreen" class="hud-circle" title="전체화면 보기">⛶</button>
+          <button id="qt-sound" class="hud-circle" title="소리 끄기/켜기">🔊</button>
+          <button id="qt-photo" class="hud-circle" title="사진 찍기">📷</button>
+          <button id="qt-fold" class="hud-circle" title="빠른 도구 접기">⌃</button>
+        </aside>
+
+        <!-- Bottom Left: Walk/Run Toggle -->
+        <button id="hud-run-btn" class="hud-circle run-toggle" title="걷기 · 달리기 (Q)">
+          <span id="hud-run-icon">🚶</span>
+          <kbd>Q</kbd>
+        </button>
+
+        <!-- Bottom Center: Context Prompt + Action Dock -->
+        <div class="hud-bottom-center">
+          <button id="hud-context-prompt" class="context-prompt hidden">
+            <kbd>E</kbd>
+            <span id="hud-context-text">돌 얹기 · 16층</span>
+          </button>
+
+          <nav class="action-dock" aria-label="몸짓과 신행">
+            <button class="dock-btn" data-action="stone" title="소원 돌탑 쌓기">
+              <span class="dock-ico">🪨</span>
+              <span class="dock-lbl">돌탑</span>
+            </button>
+            <button class="dock-btn" data-action="autowalk" id="dock-autowalk" title="자동 산책">
+              <span class="dock-ico">👣</span>
+              <span class="dock-lbl">산책</span>
+            </button>
+            <button class="dock-btn" data-action="bow" title="합장 반배 (1)">
+              <span class="dock-ico">🙏</span>
+              <span class="dock-lbl">합장</span>
+              <kbd>1</kbd>
+            </button>
+            <button class="dock-btn" data-action="prostrate" title="큰절 (2)">
+              <span class="dock-ico">🙇</span>
+              <span class="dock-lbl">큰절</span>
+              <kbd>2</kbd>
+            </button>
+            <button class="dock-btn" data-action="meditate" title="참선 · 돗자리 펴고 앉기 (3)">
+              <span class="dock-ico">🧘</span>
+              <span class="dock-lbl">참선</span>
+              <kbd>3</kbd>
+            </button>
+            <button class="dock-btn" data-action="incense" title="헌향 · 헌촉 (4)">
+              <span class="dock-ico">🕯️</span>
+              <span class="dock-lbl">헌향</span>
+              <kbd>4</kbd>
+            </button>
+            <button class="dock-btn" data-action="moktak" title="목탁 치기 (5)">
+              <span class="dock-ico">🪵</span>
+              <span class="dock-lbl">목탁</span>
+              <kbd>5</kbd>
+            </button>
+            <button class="dock-btn" data-action="beads" title="염주 굴리기 (6)">
+              <span class="dock-ico">📿</span>
+              <span class="dock-lbl">염주</span>
+              <kbd>6</kbd>
+            </button>
+          </nav>
+
+          <p class="hud-hint">WASD / 방향키 · 바닥 클릭 이동 · 드래그 시점 · 휠 확대/축소</p>
+        </div>
+
+        <!-- Focus Timer Floating Card -->
+        <div id="focus-widget" class="focus-widget hidden">
+          <div class="focus-header">
+            <span>집중 정진</span>
+            <button id="focus-close" class="x-btn" type="button">×</button>
+          </div>
+          <div id="focus-clock" class="focus-clock">25:00</div>
+          <div class="focus-presets">
+            <button class="mini-btn" data-mins="15" type="button">15분</button>
+            <button class="mini-btn active" data-mins="25" type="button">25분</button>
+            <button class="mini-btn" data-mins="50" type="button">50분</button>
+          </div>
+          <div class="focus-actions">
+            <button id="focus-toggle" class="mini-btn gold" type="button">정진 시작</button>
+            <button id="focus-reset" class="mini-btn" type="button">초기화</button>
+          </div>
+        </div>
+
+        <!-- Sheet: Place Teleport -->
+        <div id="sheet-places" class="side-sheet hidden">
+          <header class="sheet-header">
+            <h3>어디로 걸음을 옮길까요</h3>
+            <button class="x-btn" data-close-sheet type="button">×</button>
+          </header>
+          <ul id="place-list" class="place-list"></ul>
+        </div>
+
+        <!-- Sheet: Control Center (Time, Weather, Camera, Audio Mixer) -->
+        <div id="sheet-menu" class="side-sheet hidden">
+          <header class="sheet-header">
+            <h3>산사 설정</h3>
+            <button class="x-btn" data-close-sheet type="button">×</button>
+          </header>
+
+          <div class="sheet-section">
+            <div class="section-title">하늘 · 시간</div>
+            <div id="time-tiles" class="tile-grid"></div>
+          </div>
+
+          <div class="sheet-section">
+            <div class="section-title">날씨</div>
+            <div id="weather-tiles" class="tile-grid cols-3"></div>
+          </div>
+
+          <div class="sheet-section">
+            <div class="section-title">시점</div>
+            <div id="camera-tiles" class="tile-grid cols-2"></div>
+          </div>
+
+          <div class="sheet-section">
+            <div class="section-title">산사 소리 믹서</div>
+            <div id="hud-mixer-mount" class="mixer-list"></div>
+          </div>
+
+          <div class="sheet-footer">
+            <button id="btn-exit-gate" class="mini-btn danger" type="button">대문으로 나가기</button>
+          </div>
+        </div>
+
+        <!-- Sheet: Companions & Merit -->
+        <div id="sheet-companions" class="side-sheet left hidden">
+          <header class="sheet-header">
+            <h3>함께 머무는 도반</h3>
+            <button class="x-btn" data-close-sheet type="button">×</button>
+          </header>
+          <div class="merit-summary">
+            <div>
+              <div class="merit-label">오늘의 공덕</div>
+              <div id="merit-total-value" class="merit-value">0</div>
+            </div>
+            <div>
+              <div class="merit-label">돌탑 높이</div>
+              <div id="cairn-layers-value" class="merit-value">16층</div>
+            </div>
+            <div>
+              <div class="merit-label">연결 상태</div>
+              <div id="ws-status-value" class="merit-value small">연결 중</div>
+            </div>
+          </div>
+          <ul id="companion-list" class="companion-list"></ul>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
